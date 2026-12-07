@@ -1,0 +1,183 @@
+{
+ "openapi": "3.0.0",
+ "info": {
+  "title": "Website Tech Stack & SEO Meta",
+  "version": "1.0.0",
+  "description": "Detect the technology stack of any public website (CMS, ecommerce platform, JS framework, analytics and ad pixels, CDN/hosting, web server, payments, live chat, consent tools - 160+ signatures with confidence and evidence) and extract its SEO metadata (title, description, canonical, Open Graph, Twitter card, icons, hreflang, headings, schema.org types, image alt stats, link counts, word count) with a 0-100 SEO score and issue list. Fast plain-HTTP fetch, no headless browser, typically under 2 s. Built with AI assistance (Claude) and reviewed/tested by the author."
+ },
+ "servers": [
+  {
+   "url": "https://webintel-api.agebreak-co.workers.dev"
+  }
+ ],
+ "paths": {
+  "/techstack": {
+   "get": {
+    "operationId": "techstack",
+    "summary": "Detect website tech stack",
+    "description": "Fetches the page and returns detected technologies grouped by category, with version (when visible), confidence (high/medium) and evidence.",
+    "parameters": [
+     {
+      "name": "url",
+      "in": "query",
+      "required": true,
+      "description": "Public page URL or domain, e.g. shopify.com or https://example.com/page",
+      "schema": {
+       "type": "string",
+       "example": "wordpress.org"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "example": {
+         "url": "https://wordpress.org/",
+         "statusCode": 200,
+         "technologyCount": 6,
+         "byCategory": {
+          "CMS": [
+           "WordPress"
+          ],
+          "CDN": [
+           "Cloudflare"
+          ],
+          "Tag manager": [
+           "Google Tag Manager"
+          ]
+         },
+         "technologies": [
+          {
+           "name": "WordPress",
+           "category": "CMS",
+           "version": null,
+           "confidence": "high",
+           "evidence": [
+            "html: wp-content/",
+            "meta: generator=WordPress 7.3"
+           ]
+          }
+         ],
+         "server": "nginx",
+         "generator": "WordPress 7.3"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Missing or non-public URL"
+     },
+     "502": {
+      "description": "Target page could not be fetched"
+     }
+    }
+   }
+  },
+  "/meta": {
+   "get": {
+    "operationId": "meta",
+    "summary": "Get SEO metadata and score",
+    "description": "Returns title, meta description, canonical, lang, robots, Open Graph, Twitter card, icons, hreflang, H1/H2, schema.org types, image alt stats, link counts, word count, a 0-100 SEO score and a list of issues.",
+    "parameters": [
+     {
+      "name": "url",
+      "in": "query",
+      "required": true,
+      "description": "Public page URL or domain, e.g. shopify.com or https://example.com/page",
+      "schema": {
+       "type": "string",
+       "example": "wordpress.org"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "example": {
+         "url": "https://www.bbc.com/",
+         "statusCode": 200,
+         "title": "BBC Home",
+         "description": "...",
+         "canonical": "https://www.bbc.com/",
+         "lang": "en-GB",
+         "openGraph": {
+          "title": "BBC Home",
+          "image": "..."
+         },
+         "seoScore": 71,
+         "issues": [
+          {
+           "severity": "warning",
+           "code": "title-length",
+           "message": "Title is 95 chars (recommended 30-60)"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Missing or non-public URL"
+     },
+     "502": {
+      "description": "Target page could not be fetched"
+     }
+    }
+   }
+  },
+  "/analyze": {
+   "get": {
+    "operationId": "analyze",
+    "summary": "Tech stack + SEO in one call",
+    "description": "Both /techstack and /meta results for one page in a single request.",
+    "parameters": [
+     {
+      "name": "url",
+      "in": "query",
+      "required": true,
+      "description": "Public page URL or domain, e.g. shopify.com or https://example.com/page",
+      "schema": {
+       "type": "string",
+       "example": "wordpress.org"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "example": {
+         "url": "https://github.com/",
+         "statusCode": 200,
+         "seo": {
+          "title": "GitHub",
+          "seoScore": 84
+         },
+         "tech": {
+          "byCategory": {
+           "JavaScript framework": [
+            "React",
+            "Turbo"
+           ]
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Missing or non-public URL"
+     },
+     "502": {
+      "description": "Target page could not be fetched"
+     }
+    }
+   }
+  }
+ }
+}
